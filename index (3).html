@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Cozy K-Drama Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Poppins:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-grad: linear-gradient(160deg, #fff1f6 0%, #f6ecff 52%, #eef6ff 100%);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.9);
+      --border: rgba(255, 255, 255, 0.88);
+      --text: #3a293d;
+      --muted: #7a627d;
+      --pink: #f472b6;
+      --pink-deep: #db2777;
+      --lavender: #a855f7;
+      --gold: #eab308;
+      --gold-soft: #fef3c7;
+      --shadow: 0 12px 32px rgba(168, 85, 247, 0.12);
+      --tab-bg: rgba(255, 255, 255, 0.86);
+      --chip-bg: rgba(244, 114, 182, 0.14);
+      --danger: #e11d48;
+      --ok: #059669;
+    }
+
+    body.night {
+      --bg-grad: linear-gradient(165deg, #161028 0%, #24153d 55%, #121c33 100%);
+      --glass: rgba(34, 24, 58, 0.74);
+      --glass-strong: rgba(45, 32, 76, 0.92);
+      --border: rgba(255, 224, 244, 0.18);
+      --text: #f9effc;
+      --muted: #cbb7d6;
+      --pink: #f9a8d4;
+      --pink-deep: #f472b6;
+      --lavender: #c084fc;
+      --gold: #facc15;
+      --gold-soft: rgba(250, 204, 21, 0.18);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --tab-bg: rgba(27, 19, 48, 0.9);
+      --chip-bg: rgba(244, 114, 182, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: 'Poppins', 'Quicksand', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-effects {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -24px;
+      border-radius: 100% 0 100% 100%;
+      background: radial-gradient(circle at 30% 30%, #ffd6ea, #f472b6);
+      opacity: 0.72;
+      animation: fall linear infinite;
+    }
+
+    body.night .petal {
+      background: radial-gradient(circle at 30% 30%, #fffbeb, #facc15);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
+    }
+
+    @keyframes fall {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+      50% { transform: translate3d(24px, 50vh, 0) rotate(180deg); }
+      100% { transform: translate3d(-18px, 110vh, 0) rotate(360deg); }
+    }
+
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 14px;
+      animation: popFade 0.8s ease-out forwards;
+    }
+
+    @keyframes popFade {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0; transform: translate(-50%, -120%) scale(1.35); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 14px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(244, 114, 182, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Caveat', cursive;
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Profile VIP Card */
+    .profile-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-card.vip-gold {
+      border: 2px solid rgba(234, 179, 8, 0.72);
+      box-shadow: 0 14px 36px rgba(234, 179, 8, 0.22);
+    }
+
+    .vip-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fef08a, #f59e0b);
+      color: #422006;
+      margin-bottom: 10px;
+    }
+
+    .profile-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+    }
+
+    .avatar-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #f472b6, #c084fc, #facc15);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .avatar-ring img,
+    .avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      background: var(--glass-strong);
+      font-size: 32px;
+    }
+
+    .avatar-edit-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--pink-deep);
+      color: #fff;
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .profile-meta h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .profile-meta .nick {
+      font-size: 12px;
+      color: var(--pink-deep);
+      font-weight: 600;
+      margin: 2px 0 4px;
+    }
+
+    .profile-meta .motto {
+      font-family: 'Caveat', cursive;
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .status-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--glass-strong);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 16px;
+      color: var(--pink-deep);
+    }
+
+    .stat-box span {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(244, 114, 182, 0.32);
+    }
+
+    .btn-soft {
+      background: var(--chip-bg);
+      color: var(--text);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #422006;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 12px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* Mood Jar */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .mood-btn {
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      border-radius: 16px;
+      padding: 10px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .mood-btn span.emo { font-size: 22px; }
+    .mood-btn.active {
+      border-color: var(--pink-deep);
+      background: var(--chip-bg);
+    }
+
+    .comfort-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--gold-soft);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Polaroids */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .polaroid {
+      background: #fff;
+      color: #2c1e30;
+      padding: 8px 8px 12px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .polaroid:hover { transform: translateY(-2px); }
+
+    .polaroid-art {
+      height: 92px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .polaroid-title {
+      font-family: 'Caveat', cursive;
+      font-size: 20px;
+      margin: 6px 0 2px;
+      line-height: 1.05;
+    }
+
+    .polaroid-sub {
+      font-size: 11px;
+      color: #6b5570;
+    }
+
+    /* Envelopes */
+    .envelope-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .envelope-card {
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      border-radius: 20px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.16s ease;
+    }
+
+    .envelope-card:active { transform: scale(0.98); }
+
+    .wax-seal {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fb7185, #be123c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 5px 14px rgba(190, 18, 60, 0.35);
+      flex-shrink: 0;
+    }
+
+    .wax-seal.broken {
+      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
+      color: #422006;
+    }
+
+    /* Discover & Watch Hub */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .drama-card {
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      border-radius: 20px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .drama-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .drama-top h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      color: var(--pink-deep);
+      white-space: nowrap;
+    }
+
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .watch-link {
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* Tracker & Diary */
+    .tracker-item {
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 9px;
+    }
+
+    .ep-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .lock-banner {
+      text-align: center;
+      padding: 20px 12px;
+    }
+
+    /* Self-Care & Pomodoro */
+    .habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .timer-display {
+      font-size: 38px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+      color: var(--pink-deep);
+      margin: 8px 0;
+    }
+
+    /* Mini OST Bar */
+    .ost-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .vinyl {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #facc15 0 22%, #1f1633 24% 62%, #f472b6 64% 100%);
+      flex-shrink: 0;
+    }
+
+    .vinyl.spin { animation: spin 3.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Bottom Nav */
+    .tab-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: min(464px, calc(100% - 20px));
+      background: var(--tab-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 50;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 18px;
+      padding: 7px 2px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tab-btn span.ico { font-size: 17px; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), rgba(168, 85, 247, 0.22));
+      color: var(--pink-deep);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 10, 28, 0.62);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--glass-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1f1633;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .iframe-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 14px;
+      background: #0f0a1a;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-effects" id="petals"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🌸</div>
+        <div>
+          <h1>Cozy K-Drama Space</h1>
+          <p id="headerSubtitle">F4 &amp; pastel daily sanctuary</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="nightToggle" type="button">🌙 Night</button>
+      </div>
+    </header>
+
+    <div class="ost-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="vinyl" id="vinyl"></div>
+        <div>
+          <div style="font-size:12px;font-weight:700;" id="ostTitle">Stand By Me (Music Box)</div>
+          <div class="muted" id="ostSub">Tap play for cozy chimes</div>
+        </div>
+      </div>
+      <div class="row-gap">
+        <button class="btn btn-soft btn-sm" id="ostNextBtn" type="button">⏭</button>
+        <button class="btn btn-primary btn-sm" id="ostPlayBtn" type="button">▶ Play</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-panel">
+      <div class="glass-card profile-card vip-gold" id="profileCard">
+        <div class="vip-ribbon">👑 Shinhwa / F4 VIP Pass</div>
+        <div class="profile-row">
+          <div class="avatar-wrap">
+            <div class="avatar-ring" id="avatarTrigger" title="Upload profile photo">
+              <img id="avatarImg" class="hidden" alt="Profile photo" />
+              <div class="avatar-placeholder" id="avatarPlaceholder">🌷</div>
+            </div>
+            <button class="avatar-edit-badge" id="avatarBtn" type="button" title="Change photo">📷</button>
+            <input type="file" id="avatarInput" accept="image/*" class="hidden" />
+          </div>
+          <div class="profile-meta" style="flex:1;">
+            <h2 id="displayName">Jan Di</h2>
+            <div class="nick" id="displayNick">@kdrama.queen</div>
+            <p class="motto" id="displayMotto">"A paradise where flowers bloom every day."</p>
+          </div>
+        </div>
+        <div class="status-bubble" id="displayStatus">📺 Binge watching Boys Over Flowers</div>
+
+        <div class="stats-strip">
+          <div class="stat-box">
+            <strong id="statDramas">0</strong>
+            <span>Dramas</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statEpisodes">0</strong>
+            <span>Episodes</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statBadge">Newbie</strong>
+            <span>VIP Rank</span>
+          </div>
+        </div>
+
+        <div class="row-gap mt-12">
+          <button class="btn btn-primary btn-sm" id="openProfileModal" type="button">✏️ Edit Profile</button>
+          <button class="btn btn-gold btn-sm" id="toggleVipFrame" type="button">✨ Toggle Gold Frame</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <span>🫙 Daily Mood &amp; Comfort Jar</span>
+          <span class="badge" id="moodBadge">Pick a mood</span>
+        </div>
+        <div class="mood-grid" id="moodGrid"></div>
+        <div class="comfort-box" id="comfortBox">
+          Tap how you feel today for a K-drama quote and a warm note made just for you.
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <span>📸 Favorite Polaroids</span>
+          <span class="muted">Tap to flip note</span>
+        </div>
+        <div class="polaroid-grid" id="polaroidGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENVELOPES -->
+    <section id="tab-envelopes" class="tab-panel hidden">
+      <div class="glass-card">
+        <div class="section-title">
+          <span>💌 "Open When..." Envelopes</span>
+          <span class="badge">Wax Sealed</span>
+        </div>
+        <p class="muted" style="margin-top:0;">Break a wax seal whenever you need a gentle K-drama pick-me-up.</p>
+        <div class="envelope-grid" id="envelopeGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DISCOVER -->
+    <section id="tab-discover" class="tab-panel hidden">
+      <div class="glass-card">
+        <div class="section-title">
+          <span>🎬 K-Drama Discover &amp; Watch Hub</span>
+          <button class="btn btn-gold btn-sm" id="surpriseBtn" type="button">🎲 Surprise Me</button>
+        </div>
+        <div class="row-gap">
+          <input type="text" id="dramaSearch" class="input" placeholder="Search ANY K-drama (e.g. Boys Over Flowers, Goblin)..." style="flex:1;" />
+          <button class="btn btn-primary btn-sm" id="customSearchBtn" type="button">Search YT</button>
+        </div>
+        <div class="filter-row mt-8" id="genreChips"></div>
+        <div id="dramaList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TRACKER & PASSKEY DIARY -->
+    <section id="tab-tracker" class="tab-panel hidden">
+      <div class="glass-card">
+        <div class="section-title">
+          <span>📺 My K-Drama Tracker</span>
+          <button class="btn btn-primary btn-sm" id="openAddDramaModal" type="button">+ Add</button>
+        </div>
+        <div id="trackerList"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <span>🔐 Secret Passkey Diary</span>
+          <div class="row-gap" id="diaryControls" style="display:none;">
+            <button class="btn btn-soft btn-sm" id="changePasskeyBtn" type="button">Key</button>
+            <button class="btn btn-soft btn-sm" id="lockDiaryBtn" type="button">🔒 Lock</button>
+          </div>
+        </div>
+
+        <div id="diaryLockView" class="lock-banner">
+          <div style="font-size:34px;">🗝️</div>
+          <h3 id="lockHeading" style="margin:6px 0 4px;">Set Your Secret Passkey</h3>
+          <p class="muted" id="lockDesc" style="margin:0 0 12px;">Protect your personal notes on this device.</p>
+          <input type="password" id="passkeyInput" class="input" placeholder="Enter passkey (4+ chars)" style="max-width:260px;margin:0 auto 10px;display:block;text-align:center;" />
+          <button class="btn btn-primary" id="unlockDiaryBtn" type="button">Unlock Diary</button>
+        </div>
+
+        <div id="diaryUnlockedView" class="hidden">
+          <textarea id="diaryNoteInput" class="textarea" placeholder="Write today's secret K-drama thoughts or personal diary note..."></textarea>
+          <div class="row-gap mt-8">
+            <button class="btn btn-primary btn-sm" id="saveDiaryBtn" type="button">💾 Save Note</button>
+          </div>
+          <div id="diaryEntries" class="mt-12"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SELF-CARE -->
+    <section id="tab-care" class="tab-panel hidden">
+      <div class="glass-card">
+        <div class="section-title">
+          <span>🌷 Daily Self-Care Checklist</span>
+          <span class="badge" id="careProgress">0 / 4</span>
+        </div>
+        <div id="habitList"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <span>⏳ Cozy Pomodoro Timer</span>
+          <span class="badge">25:00 Focus</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="row-gap" style="justify-content:center;">
+          <button class="btn btn-primary btn-sm" id="timerStartBtn" type="button">Start</button>
+          <button class="btn btn-soft btn-sm" id="timerPauseBtn" type="button">Pause</button>
+          <button class="btn btn-soft btn-sm" id="timerResetBtn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5-TAB BAR -->
+  <nav class="tab-bar" aria-label="Primary Navigation">
+    <button class="tab-btn active" data-tab="home" type="button"><span class="ico">🏠</span>Home</button>
+    <button class="tab-btn" data-tab="envelopes" type="button"><span class="ico">💌</span>Envelopes</button>
+    <button class="tab-btn" data-tab="discover" type="button"><span class="ico">🎬</span>Discover</button>
+    <button class="tab-btn" data-tab="tracker" type="button"><span class="ico">📺</span>Tracker</button>
+    <button class="tab-btn" data-tab="care" type="button"><span class="ico">🌷</span>Self-Care</button>
+  </nav>
+
+  <!-- GENERIC MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cozy_kdrama_space_v1';
+
+    // Optional curated direct YouTube URLs/IDs; falls back to YouTube search automatically
+    const CURATED_YOUTUBE_OVERRIDES = {
+      'boys-over-flowers': { url: '', embedId: '' },
+      'goblin': { url: '', embedId: '' },
+      'crash-landing-on-you': { url: '', embedId: '' },
+      'business-proposal': { url: '', embedId: '' },
+      'twinkling-watermelon': { url: '', embedId: '' },
+      'lovely-runner': { url: '', embedId: '' },
+      'true-beauty': { url: '', embedId: '' },
+      'weightlifting-fairy': { url: '', embedId: '' },
+      'strong-girl-bong-soon': { url: '', embedId: '' },
+      'alchemy-of-souls': { url: '', embedId: '' },
+      'descendants-of-the-sun': { url: '', embedId: '' },
+      'our-beloved-summer': { url: '', embedId: '' },
+      'twenty-five-twenty-one': { url: '', embedId: '' },
+      'hotel-del-luna': { url: '', embedId: '' },
+      'itaewon-class': { url: '', embedId: '' },
+      'queen-of-tears': { url: '', embedId: '' }
+    };
+
+    const DRAMAS = [
+      { id: 'boys-over-flowers', title: 'Boys Over Flowers', year: 2009, genre: 'Classic', mood: 'Nostalgic', note: 'The iconic F4 & Jan Di romance that started it all.' },
+      { id: 'goblin', title: 'Guardian: The Lonely and Great God', year: 2016, genre: 'Fantasy', mood: 'Emotional', note: 'Maple leaves, rainy days, and unforgettable OSTs.' },
+      { id: 'crash-landing-on-you', title: 'Crash Landing on You', year: 2019, genre: 'Romance', mood: 'Cozy', note: 'Heart-fluttering devotion across every border.' },
+      { id: 'business-proposal', title: 'A Business Proposal', year: 2022, genre: 'Rom-Com', mood: 'Fun', note: 'Fast, bubbly, and pure comfort laughter.' },
+      { id: 'twinkling-watermelon', title: 'Twinkling Watermelon', year: 2023, genre: 'Youth', mood: 'Uplifting', note: 'Time-travel bands, friendship, and warm tears.' },
+      { id: 'lovely-runner', title: 'Lovely Runner', year: 2024, genre: 'Romance', mood: 'Emotional', note: 'Sweet second chances and yellow umbrellas.' },
+      { id: 'true-beauty', title: 'True Beauty', year: 2020, genre: 'Rom-Com', mood: 'Fun', note: 'Comic-book charm and glowing confidence.' },
+      { id: 'weightlifting-fairy', title: 'Weightlifting Fairy Kim Bok-joo', year: 2016, genre: 'Youth', mood: 'Cozy', note: 'Swag! Pure friendship and campus sweetness.' },
+      { id: 'strong-girl-bong-soon', title: 'Strong Girl Bong-soon', year: 2017, genre: 'Rom-Com', mood: 'Fun', note: 'Tiny powerhouse with big heart energy.' },
+      { id: 'alchemy-of-souls', title: 'Alchemy of Souls', year: 2022, genre: 'Fantasy', mood: 'Epic', note: 'Gorgeous cinematography, magic, and banter.' },
+      { id: 'descendants-of-the-sun', title: 'Descendants of the Sun', year: 2016, genre: 'Romance', mood: 'Epic', note: 'Classic chemistry and memorable quotes.' },
+      { id: 'our-beloved-summer', title: 'Our Beloved Summer', year: 2021, genre: 'Romance', mood: 'Cozy', note: 'Soft watercolor vibes and slow-burn healing.' },
+      { id: 'twenty-five-twenty-one', title: 'Twenty-Five Twenty-One', year: 2022, genre: 'Youth', mood: 'Emotional', note: 'Summer fencing dreams and bittersweet memories.' },
+      { id: 'hotel-del-luna', title: 'Hotel del Luna', year: 2019, genre: 'Fantasy', mood: 'Nostalgic', note: 'Moonlight fashion and poetic stories.' },
+      { id: 'itaewon-class', title: 'Itaewon Class', year: 2020, genre: 'Youth', mood: 'Uplifting', note: 'Bold comeback energy and loyalty.' },
+      { id: 'queen-of-tears', title: 'Queen of Tears', year: 2024, genre: 'Romance', mood: 'Emotional', note: 'Dramatic twists, German scenery, and devotion.' }
+    ];
+
+    const MOODS = [
+      { key: 'happy', emo: '🥰', label: 'Happy', quote: '"Even on ordinary days, your smile feels like a main-character scene."', tip: 'Save this feeling in your diary!' },
+      { key: 'tired', emo: '🥱', label: 'Tired', quote: '"Rest is part of the story, not a pause button."', tip: 'Drink warm water and dim the screen.' },
+      { key: 'stressed', emo: '🌧️', label: 'Stressed', quote: '"Take one breath at a time—even F4 had rainy episodes."', tip: 'Try a 5-minute break with OST chimes.' },
+      { key: 'sad', emo: '🥺', label: 'Sad', quote: '"It is okay to let the rain fall; sunshine always returns."', tip: 'Open a comfort envelope below.' },
+      { key: 'excited', emo: '✨', label: 'Excited', quote: '"New episode energy! Enjoy every single plot twist."', tip: 'Add your next drama to Tracker.' }
+    ];
+
+    const ENVELOPES = [
+      {
+        id: 'confidence',
+        title: 'Open when you need a little confidence boost',
+        seal: '👑',
+        body: 'You do not have to be loud to shine. Like Jan Di standing tall in her own way, your kindness, resilience, and warmth already make you unforgettable. Go do that thing today.'
+      },
+      {
+        id: 'stressed',
+        title: 'Open when you feel overwhelmed',
+        seal: '🌸',
+        body: 'Pause for sixty seconds. Unclench your jaw, drop your shoulders, and remember you only need to finish the very next small step—not the whole season at once.'
+      },
+      {
+        id: 'sleep',
+        title: 'Open when you cannot sleep',
+        seal: '🌙',
+        body: 'Close your eyes and picture a quiet Seoul night with soft rain and piano chimes. Tomorrow can wait; right now your only job is to rest.'
+      },
+      {
+        id: 'laugh',
+        title: 'Open when you need a laugh',
+        seal: '🍜',
+        body: 'Official K-Drama Rule #1: If ramen is involved, the plot automatically gets 10x better. Treat yourself to a snack and a funny clip.'
+      }
+    ];
+
+    const POLAROIDS = [
+      { title: 'Boys Over Flowers', sub: 'Helipad & cherry blossoms', grad: 'linear-gradient(135deg,#f472b6,#fb7185)', emoji: '🌺', note: 'Classic comfort rewatch—never gets old.' },
+      { title: 'Midnight Ramen', sub: 'Episode 12 vibe', grad: 'linear-gradient(135deg,#c084fc,#818cf8)', emoji: '🍜', note: 'Best snack pairing for late-night episodes.' },
+      { title: 'Rainy OST', sub: 'Piano & umbrellas', grad: 'linear-gradient(135deg,#60a5fa,#a78bfa)', emoji: '☔', note: 'Softest background sound for studying.' },
+      { title: 'VIP Ending', sub: 'Happily ever after', grad: 'linear-gradient(135deg,#f59e0b,#f472b6)', emoji: '✨', note: 'Always rooting for your best chapter.' }
+    ];
+
+    const HABITS = [
+      { id: 'water', label: '💧 Drink 6–8 glasses of water' },
+      { id: 'meal', label: '🍱 Eat a proper meal on time' },
+      { id: 'stretch', label: '🧘 Stretch / rest eyes from screens' },
+      { id: 'gratitude', label: '🌸 Write one good thing today' }
+    ];
+
+    const OST_TRACKS = [
+      { title: 'Stand By Me (Music Box)', sub: 'F4 cozy chime loop', notes: [523.25, 659.25, 783.99, 659.25, 587.33, 493.88] },
+      { title: 'Almost Paradise (Chime)', sub: 'Soft pastel lullaby', notes: [440, 523.25, 659.25, 587.33, 523.25, 392] },
+      { title: 'First Snow Rain', sub: 'Gentle night bell', notes: [587.33, 783.99, 880, 783.99, 659.25, 587.33] }
+    ];
+
+    const defaultState = {
+      night: false,
+      vipFrame: true,
+      profile: {
+        name: 'Jan Di',
+        nick: '@kdrama.queen',
+        motto: '"A paradise where flowers bloom every day."',
+        status: '📺 Binge watching Boys Over Flowers',
+        photo: ''
+      },
+      mood: null,
+      openedEnvelopes: [],
+      tracker: [
+        { id: 't1', title: 'Boys Over Flowers', ep: 14, total: 25, status: 'Rewatching' }
+      ],
+      passkeyHash: '',
+      diary: [],
+      habits: {},
+      timerSeconds: 25 * 60
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          profile: { ...defaultState.profile, ...(parsed.profile || {}) }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    let diaryUnlocked = false;
+    let activeGenre = 'All';
+    let ostIndex = 0;
+    let ostTimer = null;
+    let audioCtx = null;
+    let pomodoroInterval = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full—try a smaller profile photo');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function hashPasskey(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    // Petals & Sparkles
+    function initPetals() {
+      const wrap = document.getElementById('petals');
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const size = 8 + Math.random() * 8;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (7 + Math.random() * 8) + 's';
+        p.style.animationDelay = (-Math.random() * 10) + 's';
+        wrap.appendChild(p);
+      }
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = Math.random() > 0.5 ? '✨' : '🌸';
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 800);
+    });
+
+    // Music Box Audio
+    function playChime(freq) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.05, audioCtx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.65);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.7);
+      } catch {}
+    }
+
+    function toggleOst() {
+      const btn = document.getElementById('ostPlayBtn');
+      const vinyl = document.getElementById('vinyl');
+      if (ostTimer) {
+        clearInterval(ostTimer);
+        ostTimer = null;
+        btn.textContent = '▶ Play';
+        vinyl.classList.remove('spin');
+      } else {
+        let step = 0;
+        const track = OST_TRACKS[ostIndex];
+        playChime(track.notes[0]);
+        ostTimer = setInterval(() => {
+          step = (step + 1) % OST_TRACKS[ostIndex].notes.length;
+          playChime(OST_TRACKS[ostIndex].notes[step]);
+        }, 620);
+        btn.textContent = '⏸ Pause';
+        vinyl.classList.add('spin');
+      }
+    }
+
+    document.getElementById('ostPlayBtn').addEventListener('click', toggleOst);
+    document.getElementById('ostNextBtn').addEventListener('click', () => {
+      ostIndex = (ostIndex + 1) % OST_TRACKS.length;
+      const t = OST_TRACKS[ostIndex];
+      document.getElementById('ostTitle').textContent = t.title;
+      document.getElementById('ostSub').textContent = t.sub;
+      playChime(t.notes[0]);
+    });
+
+    // Theme
+    function applyTheme() {
+      document.body.classList.toggle('night', !!state.night);
+      document.getElementById('nightToggle').textContent = state.night ? '☀️ Day' : '🌙 Night';
+    }
+
+    document.getElementById('nightToggle').addEventListener('click', () => {
+      state.night = !state.night;
+      applyTheme();
+      saveState();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + target));
+      });
+    });
+
+    // Profile
+    function renderProfile() {
+      const p = state.profile;
+      document.getElementById('displayName').textContent = p.name || 'Jan Di';
+      document.getElementById('displayNick').textContent = p.nick || '@kdrama.queen';
+      document.getElementById('displayMotto').textContent = p.motto || '';
+      document.getElementById('displayStatus').textContent = p.status || '📺 Watching K-Dramas';
+      document.getElementById('profileCard').classList.toggle('vip-gold', !!state.vipFrame);
+
+      const img = document.getElementById('avatarImg');
+      const ph = document.getElementById('avatarPlaceholder');
+      if (p.photo) {
+        img.src = p.photo;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+
+      const dramas = state.tracker.length;
+      const eps = state.tracker.reduce((sum, item) => sum + (Number(item.ep) || 0), 0);
+      document.getElementById('statDramas').textContent = dramas;
+      document.getElementById('statEpisodes').textContent = eps;
+      document.getElementById('statBadge').textContent =
+        eps >= 100 ? 'Legend' : eps >= 30 ? 'F4 Pro' : dramas >= 1 ? 'Fan' : 'Newbie';
+    }
+
+    function handleAvatarUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const max = 280;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.profile.photo = canvas.toDataURL('image/jpeg', 0.82);
+          saveState();
+          renderProfile();
+          showToast('Profile photo saved!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('avatarInput').addEventListener('change', (e) => handleAvatarUpload(e.target.files[0]));
+    document.getElementById('avatarBtn').addEventListener('click', () => document.getElementById('avatarInput').click());
+    document.getElementById('avatarTrigger').addEventListener('click', () => document.getElementById('avatarInput').click());
+
+    document.getElementById('toggleVipFrame').addEventListener('click', () => {
+      state.vipFrame = !state.vipFrame;
+      saveState();
+      renderProfile();
+      showToast(state.vipFrame ? 'Gold VIP frame enabled' : 'Pastel frame enabled');
+    });
+
+    // Mood Jar
+    function renderMoods() {
+      const grid = document.getElementById('moodGrid');
+      grid.innerHTML = '';
+      MOODS.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mood-btn' + (state.mood === m.key ? ' active' : '');
+        btn.innerHTML = `<span class="emo">${m.emo}</span><span>${m.label}</span>`;
+        btn.addEventListener('click', () => {
+          state.mood = m.key;
+          saveState();
+          renderMoods();
+          showToast(`${m.emo} ${m.label} saved`);
+        });
+        grid.appendChild(btn);
+      });
+
+      const current = MOODS.find(m => m.key === state.mood);
+      const box = document.getElementById('comfortBox');
+      const badge = document.getElementById('moodBadge');
+      if (current) {
+        badge.textContent = current.label;
+        box.innerHTML = `<strong>${current.emo} ${current.quote}</strong><div class="muted mt-8">${current.tip}</div>`;
+      } else {
+        badge.textContent = 'Pick a mood';
+        box.textContent = 'Tap how you feel today for a K-drama quote and a warm note made just for you.';
+      }
+    }
+
+    // Polaroids
+    function renderPolaroids() {
+      const grid = document.getElementById('polaroidGrid');
+      grid.innerHTML = '';
+      POLAROIDS.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'polaroid';
+        card.innerHTML = `
+          <div class="polaroid-art" style="background:${p.grad};">${p.emoji}</div>
+          <div class="polaroid-title">${p.title}</div>
+          <div class="polaroid-sub">${p.sub}</div>
+        `;
+        card.addEventListener('click', () => openModal(`
+          <h3 style="margin:0 0 6px;">${p.emoji} ${p.title}</h3>
+          <p class="muted" style="margin:0 0 10px;">${p.sub}</p>
+          <p style="margin:0 0 14px;line-height:1.5;">${p.note}</p>
+          <button class="btn btn-primary" onclick="closeModal()">Close</button>
+        `));
+        grid.appendChild(card);
+      });
+    }
+
+    // Envelopes
+    function renderEnvelopes() {
+      const wrap = document.getElementById('envelopeGrid');
+      wrap.innerHTML = '';
+      ENVELOPES.forEach(env => {
+        const opened = state.openedEnvelopes.includes(env.id);
+        const card = document.createElement('div');
+        card.className = 'envelope-card';
+        card.innerHTML = `
+          <div>
+            <div style="font-weight:700;font-size:13px;">${env.title}</div>
+            <div class="muted">${opened ? 'Opened ✓' : 'Tap to break wax seal'}</div>
+          </div>
+          <div class="wax-seal ${opened ? 'broken' : ''}">${opened ? '💌' : env.seal}</div>
+        `;
+        card.addEventListener('click', () => {
+          if (!opened) {
+            state.openedEnvelopes.push(env.id);
+            saveState();
+            renderEnvelopes();
+          }
+          openModal(`
+            <div style="font-size:28px;">${env.seal}</div>
+            <h3 style="margin:6px 0 8px;">${env.title}</h3>
+            <p style="line-height:1.6;margin:0 0 14px;">${env.body}</p>
+            <button class="btn btn-primary" onclick="closeModal()">Keep Safe</button>
+          `);
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    // Discover & YouTube Hub
+    function getYoutubeUrl(drama) {
+      const override = CURATED_YOUTUBE_OVERRIDES[drama.id];
+      if (override && override.url) return override.url;
+      const q = encodeURIComponent(`${drama.title} K-drama trailer OST episodes`);
+      return `https://www.youtube.com/results?search_query=${q}`;
+    }
+
+    function renderGenres() {
+      const genres = ['All', 'Classic', 'Romance', 'Rom-Com', 'Fantasy', 'Youth'];
+      const row = document.getElementById('genreChips');
+      row.innerHTML = '';
+      genres.forEach(g => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip' + (activeGenre === g ? ' active' : '');
+        chip.textContent = g;
+        chip.addEventListener('click', () => {
+          activeGenre = g;
+          renderGenres();
+          renderDramas();
+        });
+        row.appendChild(chip);
+      });
+    }
+
+    function renderDramas() {
+      const q = (document.getElementById('dramaSearch').value || '').trim().toLowerCase();
+      const list = document.getElementById('dramaList');
+      const filtered = DRAMAS.filter(d => {
+        const matchGenre = activeGenre === 'All' || d.genre === activeGenre;
+        const matchQuery = !q || d.title.toLowerCase().includes(q) || d.mood.toLowerCase().includes(q);
+        return matchGenre && matchQuery;
+      });
+
+      list.innerHTML = filtered.length ? '' : '<p class="muted">No matching drama in presets—use Search YT above for any title.</p>';
+
+      filtered.forEach(d => {
+        const ytUrl = getYoutubeUrl(d);
+        const enc = encodeURIComponent(d.title);
+        const card = document.createElement('div');
+        card.className = 'drama-card';
+        card.innerHTML = `
+          <div class="drama-top">
+            <div>
+              <h3>${d.title} <span class="muted">(${d.year})</span></h3>
+              <div class="muted mt-8">${d.note}</div>
+            </div>
+            <span class="badge">${d.mood}</span>
+          </div>
+          <div class="link-row">
+            <a class="watch-link" href="${ytUrl}" target="_blank" rel="noopener noreferrer">▶ YouTube</a>
+            <button class="watch-link" type="button" data-embed="${d.id}">📺 Preview</button>
+            <a class="watch-link" href="https://www.viki.com/search?q=${enc}" target="_blank" rel="noopener noreferrer">Viki</a>
+            <a class="watch-link" href="https://www.netflix.com/search?q=${enc}" target="_blank" rel="noopener noreferrer">Netflix</a>
+            <button class="watch-link" type="button" data-add="${d.id}">+ Tracker</button>
+          </div>
+        `;
+        card.querySelector('[data-embed]').addEventListener('click', () => openEmbedModal(d));
+        card.querySelector('[data-add]').addEventListener('click', () => {
+          state.tracker.unshift({ id: 't_' + Date.now(), title: d.title, ep: 0, total: 16, status: 'Wishlist' });
+          saveState();
+          renderTracker();
+          renderProfile();
+          showToast(`Added ${d.title} to Tracker`);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function openEmbedModal(drama) {
+      const ov = CURATED_YOUTUBE_OVERRIDES[drama.id] || {};
+      const ytUrl = getYoutubeUrl(drama);
+      if (ov.embedId) {
+        openModal(`
+          <h3 style="margin:0 0 8px;">${drama.title}</h3>
+          <iframe class="iframe-box" src="https://www.youtube-nocookie.com/embed/${ov.embedId}" allowfullscreen></iframe>
+          <div class="row-gap mt-12">
+            <a class="btn btn-primary btn-sm" href="${ytUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+            <button class="btn btn-soft btn-sm" onclick="closeModal()">Close</button>
+          </div>
+        `);
+      } else {
+        openModal(`
+          <h3 style="margin:0 0 6px;">${drama.title}</h3>
+          <p class="muted" style="margin:0 0 12px;">No direct embed video ID is set for this title yet. Open YouTube to view official trailers, OSTs, or available clips.</p>
+          <div class="row-gap">
+            <a class="btn btn-primary btn-sm" href="${ytUrl}" target="_blank" rel="noopener noreferrer">Open YouTube Search</a>
+            <button class="btn btn-soft btn-sm" onclick="closeModal()">Close</button>
+          </div>
+        `);
+      }
+    }
+
+    document.getElementById('dramaSearch').addEventListener('input', renderDramas);
+    document.getElementById('customSearchBtn').addEventListener('click', () => {
+      const val = (document.getElementById('dramaSearch').value || '').trim() || 'Boys Over Flowers';
+      const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(val + ' K-drama')}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('surpriseBtn').addEventListener('click', () => {
+      const pick = DRAMAS[Math.floor(Math.random() * DRAMAS.length)];
+      openEmbedModal(pick);
+    });
+
+    // Tracker
+    function renderTracker() {
+      const list = document.getElementById('trackerList');
+      if (!state.tracker.length) {
+        list.innerHTML = '<p class="muted">No dramas tracked yet. Tap + Add above.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      state.tracker.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'tracker-item';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${item.title}</strong>
+            <span class="badge">${item.status}</span>
+          </div>
+          <div class="ep-controls">
+            <button class="btn btn-soft btn-sm" data-dec="${idx}" type="button">−</button>
+            <span style="font-size:12px;font-weight:600;">Ep ${item.ep} / ${item.total || 16}</span>
+            <button class="btn btn-soft btn-sm" data-inc="${idx}" type="button">+</button>
+            <button class="btn btn-soft btn-sm" style="margin-left:auto;" data-del="${idx}" type="button">🗑</button>
+          </div>
+        `;
+        div.querySelector('[data-dec]').addEventListener('click', () => {
+          state.tracker[idx].ep = Math.max(0, (Number(state.tracker[idx].ep) || 0) - 1);
+          saveState(); renderTracker(); renderProfile();
+        });
+        div.querySelector('[data-inc]').addEventListener('click', () => {
+          state.tracker[idx].ep = (Number(state.tracker[idx].ep) || 0) + 1;
+          saveState(); renderTracker(); renderProfile();
+        });
+        div.querySelector('[data-del]').addEventListener('click', () => {
+          state.tracker.splice(idx, 1);
+          saveState(); renderTracker(); renderProfile();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('openAddDramaModal').addEventListener('click', () => {
+      openModal(`
+        <h3 style="margin:0 0 10px;">Add K-Drama</h3>
+        <input id="newDramaTitle" class="input" placeholder="Drama title" />
+        <div class="row-gap mt-8">
+          <input id="newDramaEp" type="number" class="input" placeholder="Current ep" value="1" style="flex:1;" />
+          <input id="newDramaTotal" type="number" class="input" placeholder="Total eps" value="16" style="flex:1;" />
+        </div>
+        <select id="newDramaStatus" class="select mt-8">
+          <option>Watching</option>
+          <option>Rewatching</option>
+          <option>Completed</option>
+          <option>Wishlist</option>
+        </select>
+        <div class="row-gap mt-12">
+          <button class="btn btn-primary" id="saveNewDrama" type="button">Save</button>
+          <button class="btn btn-soft" onclick="closeModal()" type="button">Cancel</button>
+        </div>
+      `);
+      document.getElementById('saveNewDrama').addEventListener('click', () => {
+        const title = document.getElementById('newDramaTitle').value.trim();
+        if (!title) return showToast('Enter a drama title');
+        state.tracker.unshift({
+          id: 't_' + Date.now(),
+          title,
+          ep: Number(document.getElementById('newDramaEp').value) || 0,
+          total: Number(document.getElementById('newDramaTotal').value) || 16,
+          status: document.getElementById('newDramaStatus').value
+        });
+        saveState();
+        renderTracker();
+        renderProfile();
+        closeModal();
+      });
+    });
+
+    // Passkey Diary
+    function renderDiary() {
+      const hasKey = !!state.passkeyHash;
+      document.getElementById('lockHeading').textContent = hasKey ? 'Enter Secret Passkey' : 'Set Your Secret Passkey';
+      document.getElementById('lockDesc').textContent = hasKey
+        ? 'Unlock your private diary notes.'
+        : 'Create a passkey (4+ characters) to protect your personal notes.';
+      document.getElementById('unlockDiaryBtn').textContent = hasKey ? 'Unlock Diary' : 'Set & Unlock';
+
+      const unlocked = diaryUnlocked && hasKey;
+      document.getElementById('diaryLockView').classList.toggle('hidden', unlocked);
+      document.getElementById('diaryUnlockedView').classList.toggle('hidden', !unlocked);
+      document.getElementById('diaryControls').style.display = unlocked ? 'flex' : 'none';
+
+      if (unlocked) {
+        const wrap = document.getElementById('diaryEntries');
+        wrap.innerHTML = state.diary.length
+          ? state.diary.map(e => `
+              <div class="tracker-item">
+                <div class="muted">${e.date}</div>
+                <div style="margin-top:4px;white-space:pre-wrap;font-size:13px;">${e.text}</div>
+              </div>
+            `).join('')
+          : '<p class="muted">No secret notes yet.</p>';
+      }
+    }
+
+    document.getElementById('unlockDiaryBtn').addEventListener('click', () => {
+      const val = document.getElementById('passkeyInput').value.trim();
+      if (val.length < 4) return showToast('Use at least 4 characters');
+      const h = hashPasskey(val);
+      if (!state.passkeyHash) {
+        state.passkeyHash = h;
+        saveState();
+        diaryUnlocked = true;
+        document.getElementById('passkeyInput').value = '';
+        renderDiary();
+        showToast('Passkey set!');
+      } else if (state.passkeyHash === h) {
+        diaryUnlocked = true;
+        document.getElementById('passkeyInput').value = '';
+        renderDiary();
+        showToast('Diary unlocked');
+      } else {
+        showToast('Wrong passkey');
+      }
+    });
+
+    document.getElementById('lockDiaryBtn').addEventListener('click', () => {
+      diaryUnlocked = false;
+      renderDiary();
+    });
+
+    document.getElementById('changePasskeyBtn').addEventListener('click', () => {
+      openModal(`
+        <h3 style="margin:0 0 8px;">Change Passkey</h3>
+        <input type="password" id="newKeyInput" class="input" placeholder="New passkey (4+ chars)" />
+        <div class="row-gap mt-12">
+          <button class="btn btn-primary" id="saveKeyBtn" type="button">Update</button>
+          <button class="btn btn-soft" onclick="closeModal()" type="button">Cancel</button>
+        </div>
+      `);
+      document.getElementById('saveKeyBtn').addEventListener('click', () => {
+        const k = document.getElementById('newKeyInput').value.trim();
+        if (k.length < 4) return showToast('Use at least 4 characters');
+        state.passkeyHash = hashPasskey(k);
+        saveState();
+        closeModal();
+        showToast('Passkey updated');
+      });
+    });
+
+    document.getElementById('saveDiaryBtn').addEventListener('click', () => {
+      const text = document.getElementById('diaryNoteInput').value.trim();
+      if (!text) return showToast('Write a note first');
+      state.diary.unshift({ date: new Date().toLocaleString(), text });
+      document.getElementById('diaryNoteInput').value = '';
+      saveState();
+      renderDiary();
+      showToast('Secret note saved');
+    });
+
+    // Self-Care & Pomodoro
+    function renderHabits() {
+      const wrap = document.getElementById('habitList');
+      wrap.innerHTML = '';
+      let done = 0;
+      HABITS.forEach(h => {
+        const checked = !!state.habits[h.id];
+        if (checked) done++;
+        const row = document.createElement('div');
+        row.className = 'habit-row';
+        row.innerHTML = `<span>${h.label}</span><span>${checked ? '✅' : '⬜'}</span>`;
+        row.addEventListener('click', () => {
+          state.habits[h.id] = !state.habits[h.id];
+          saveState();
+          renderHabits();
+        });
+        wrap.appendChild(row);
+      });
+      document.getElementById('careProgress').textContent = `${done} / ${HABITS.length}`;
+    }
+
+    function renderTimer() {
+      const s = Math.max(0, Number(state.timerSeconds) || 0);
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${mm}:${ss}`;
+    }
+
+    document.getElementById('timerStartBtn').addEventListener('click', () => {
+      if (pomodoroInterval) return;
+      pomodoroInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          renderTimer();
+        } else {
+          clearInterval(pomodoroInterval);
+          pomodoroInterval = null;
+          playChime(783.99);
+          showToast('Focus session complete!');
+        }
+      }, 1000);
+    });
+
+    document.getElementById('timerPauseBtn').addEventListener('click', () => {
+      clearInterval(pomodoroInterval);
+      pomodoroInterval = null;
+    });
+
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      clearInterval(pomodoroInterval);
+      pomodoroInterval = null;
+      state.timerSeconds = 25 * 60;
+      renderTimer();
+    });
+
+    // Profile Edit Modal
+    document.getElementById('openProfileModal').addEventListener('click', () => {
+      const p = state.profile;
+      openModal(`
+        <h3 style="margin:0 0 10px;">Edit VIP Profile</h3>
+        <input id="pName" class="input" value="${p.name.replace(/"/g, '&quot;')}" placeholder="Name" />
+        <input id="pNick" class="input mt-8" value="${p.nick.replace(/"/g, '&quot;')}" placeholder="Nickname" />
+        <input id="pMotto" class="input mt-8" value="${p.motto.replace(/"/g, '&quot;')}" placeholder="Favorite motto" />
+        <input id="pStatus" class="input mt-8" value="${p.status.replace(/"/g, '&quot;')}" placeholder="Current status" />
+        <div class="row-gap mt-12">
+          <button class="btn btn-primary" id="saveProfileBtn" type="button">Save</button>
+          <button class="btn btn-soft" onclick="closeModal()" type="button">Cancel</button>
+        </div>
+      `);
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        state.profile.name = document.getElementById('pName').value.trim() || 'Jan Di';
+        state.profile.nick = document.getElementById('pNick').value.trim() || '@kdrama.queen';
+        state.profile.motto = document.getElementById('pMotto').value.trim() || '';
+        state.profile.status = document.getElementById('pStatus').value.trim() || '';
+        saveState();
+        renderProfile();
+        closeModal();
+        showToast('Profile updated');
+      });
+    });
+
+    // Modal helpers
+    function openModal(html) {
+      document.getElementById('modalCard').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    // Init
+    initPetals();
+    applyTheme();
+    renderProfile();
+    renderMoods();
+    renderPolaroids();
+    renderEnvelopes();
+    renderGenres();
+    renderDramas();
+    renderTracker();
+    renderDiary();
+    renderHabits();
+    renderTimer();
+  </script>
+</body>
+</html>
