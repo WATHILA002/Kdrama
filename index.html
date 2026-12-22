@@ -775,18 +775,28 @@
       </div>
     </header>
 
-    <div class="ost-bar">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div class="vinyl" id="vinyl"></div>
-        <div>
-          <div style="font-size:12px;font-weight:700;" id="ostTitle">Stand By Me (Music Box)</div>
-          <div class="muted" id="ostSub">Tap play for cozy chimes</div>
+    <div class="ost-bar" style="flex-direction:column;align-items:stretch;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div class="vinyl" id="vinyl"></div>
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="ostTitle">Stand By Me (Music Box)</div>
+            <div class="muted" id="ostSub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tap play for cozy chimes</div>
+          </div>
+        </div>
+        <div class="row-gap" style="flex-shrink:0;">
+          <button class="btn btn-soft btn-sm" id="ostPrevBtn" type="button" title="Previous">⏮</button>
+          <button class="btn btn-primary btn-sm" id="ostPlayBtn" type="button">▶ Play</button>
+          <button class="btn btn-soft btn-sm" id="ostNextBtn" type="button" title="Next">⏭</button>
+          <button class="btn btn-gold btn-sm" id="openPlaylistBtn" type="button" title="Playlist & Upload">🎵</button>
         </div>
       </div>
-      <div class="row-gap">
-        <button class="btn btn-soft btn-sm" id="ostNextBtn" type="button">⏭</button>
-        <button class="btn btn-primary btn-sm" id="ostPlayBtn" type="button">▶ Play</button>
+      <div id="audioSeekWrap" class="hidden" style="display:flex;align-items:center;gap:8px;">
+        <span class="muted" id="audioCurrTime" style="font-size:10px;">0:00</span>
+        <input type="range" id="audioSeek" min="0" max="100" value="0" step="0.1" style="flex:1;accent-color:var(--pink-deep);cursor:pointer;" />
+        <span class="muted" id="audioDurTime" style="font-size:10px;">0:00</span>
       </div>
+      <audio id="customAudioEl" preload="metadata"></audio>
     </div>
 
     <!-- TAB 1: HOME -->
@@ -1070,7 +1080,14 @@
       passkeyHash: '',
       diary: [],
       habits: {},
-      timerSeconds: 25 * 60
+      timerSeconds: 25 * 60,
+      playlist: [
+        { id: 'chime-1', type: 'chime', title: 'Stand By Me (Music Box)', artist: 'F4 Cozy Chime', url: '', spotifyEmbed: '', notes: [523.25, 659.25, 783.99, 659.25, 587.33, 493.88] },
+        { id: 'chime-2', type: 'chime', title: 'Almost Paradise (Chime)', artist: 'Soft Pastel Lullaby', url: '', spotifyEmbed: '', notes: [440, 523.25, 659.25, 587.33, 523.25, 392] }
+      ],
+      currentTrackIdx: 0,
+      shuffle: false,
+      repeat: false
     };
 
     function loadState() {
@@ -1165,35 +1182,311 @@
       } catch {}
     }
 
-    function toggleOst() {
-      const btn = document.getElementById('ostPlayBtn');
-      const vinyl = document.getElementById('vinyl');
+    const sessionBlobTracks = {};
+    const audioEl = document.getElementById('customAudioEl');
+    let isPlayingAny = false;
+
+    function getPlaylist() {
+      if (!Array.isArray(state.playlist) || !state.playlist.length) {
+        state.playlist = structuredClone(defaultState.playlist);
+      }
+      return state.playlist;
+    }
+
+    function getCurrentTrack() {
+      const pl = getPlaylist();
+      const idx = Math.max(0, Math.min(state.currentTrackIdx || 0, pl.length - 1));
+      state.currentTrackIdx = idx;
+      return pl[idx];
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function stopChimes() {
       if (ostTimer) {
         clearInterval(ostTimer);
         ostTimer = null;
-        btn.textContent = '▶ Play';
-        vinyl.classList.remove('spin');
-      } else {
-        let step = 0;
-        const track = OST_TRACKS[ostIndex];
-        playChime(track.notes[0]);
-        ostTimer = setInterval(() => {
-          step = (step + 1) % OST_TRACKS[ostIndex].notes.length;
-          playChime(OST_TRACKS[ostIndex].notes[step]);
-        }, 620);
-        btn.textContent = '⏸ Pause';
-        vinyl.classList.add('spin');
       }
     }
 
-    document.getElementById('ostPlayBtn').addEventListener('click', toggleOst);
-    document.getElementById('ostNextBtn').addEventListener('click', () => {
-      ostIndex = (ostIndex + 1) % OST_TRACKS.length;
-      const t = OST_TRACKS[ostIndex];
-      document.getElementById('ostTitle').textContent = t.title;
-      document.getElementById('ostSub').textContent = t.sub;
-      playChime(t.notes[0]);
+    function syncPlayerUI() {
+      const t = getCurrentTrack();
+      document.getElementById('ostTitle').textContent = t.title || 'Untitled Track';
+      document.getElementById('ostSub').textContent = t.artist || (t.type === 'spotify' ? 'Spotify Embed' : 'Custom Track');
+      document.getElementById('ostPlayBtn').textContent = isPlayingAny ? '⏸ Pause' : '▶ Play';
+      document.getElementById('vinyl').classList.toggle('spin', isPlayingAny);
+      const isAudio = t.type === 'audio' || t.type === 'local';
+      document.getElementById('audioSeekWrap').classList.toggle('hidden', !isAudio);
+    }
+
+    function normalizeSpotifyEmbed(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      const match = trimmed.match(/open\.spotify\.com\/(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
+      if (match) return `https://open.spotify.com/embed/${match[1]}/${match[2]}`;
+      if (trimmed.includes('open.spotify.com/embed/')) return trimmed;
+      return '';
+    }
+
+    function playCurrentTrack(autoPlay = true) {
+      const t = getCurrentTrack();
+      stopChimes();
+      audioEl.pause();
+      syncPlayerUI();
+
+      if (!autoPlay) {
+        isPlayingAny = false;
+        syncPlayerUI();
+        return;
+      }
+
+      if (t.type === 'local') {
+        const blobUrl = sessionBlobTracks[t.id];
+        if (!blobUrl) {
+          isPlayingAny = false;
+          syncPlayerUI();
+          showToast('Re-select this local song in Playlist to play');
+          return;
+        }
+        audioEl.src = blobUrl;
+        audioEl.play().then(() => {
+          isPlayingAny = true;
+          syncPlayerUI();
+        }).catch(() => {
+          isPlayingAny = false;
+          syncPlayerUI();
+          showToast('Could not play local audio');
+        });
+      } else if (t.type === 'audio' && t.url) {
+        audioEl.src = t.url;
+        audioEl.play().then(() => {
+          isPlayingAny = true;
+          syncPlayerUI();
+        }).catch(() => {
+          isPlayingAny = false;
+          syncPlayerUI();
+          showToast('Audio link blocked or invalid');
+        });
+      } else if (t.type === 'spotify') {
+        const embedUrl = normalizeSpotifyEmbed(t.spotifyEmbed || t.url);
+        isPlayingAny = false;
+        syncPlayerUI();
+        openSpotifyModal(t, embedUrl);
+      } else {
+        const notes = t.notes || OST_TRACKS[0].notes;
+        let step = 0;
+        playChime(notes[0]);
+        ostTimer = setInterval(() => {
+          step = (step + 1) % notes.length;
+          playChime(notes[step]);
+        }, 620);
+        isPlayingAny = true;
+        syncPlayerUI();
+      }
+    }
+
+    function openSpotifyModal(track, embedUrl) {
+      openModal(`
+        <h3 style="margin:0 0 6px;">🎧 ${track.title}</h3>
+        <p class="muted" style="margin:0 0 10px;">${track.artist || 'Spotify'}</p>
+        ${embedUrl
+          ? `<iframe style="width:100%;height:152px;border:none;border-radius:14px;" src="${embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`
+          : `<p class="muted">Paste a valid Spotify track, album, or playlist URL in Playlist.</p>`
+        }
+        <div class="row-gap mt-12">
+          <button class="btn btn-primary btn-sm" onclick="closeModal()" type="button">Done</button>
+        </div>
+      `);
+    }
+
+    function toggleOst() {
+      const t = getCurrentTrack();
+      if (t.type === 'spotify') {
+        playCurrentTrack(true);
+        return;
+      }
+      if (isPlayingAny) {
+        stopChimes();
+        audioEl.pause();
+        isPlayingAny = false;
+        syncPlayerUI();
+      } else {
+        playCurrentTrack(true);
+      }
+    }
+
+    function nextTrack() {
+      const pl = getPlaylist();
+      if (state.shuffle && pl.length > 1) {
+        let next = Math.floor(Math.random() * pl.length);
+        if (next === state.currentTrackIdx) next = (next + 1) % pl.length;
+        state.currentTrackIdx = next;
+      } else {
+        state.currentTrackIdx = (state.currentTrackIdx + 1) % pl.length;
+      }
+      saveState();
+      playCurrentTrack(true);
+    }
+
+    function prevTrack() {
+      const pl = getPlaylist();
+      state.currentTrackIdx = (state.currentTrackIdx - 1 + pl.length) % pl.length;
+      saveState();
+      playCurrentTrack(true);
+    }
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (!audioEl.duration) return;
+      document.getElementById('audioSeek').value = (audioEl.currentTime / audioEl.duration) * 100;
+      document.getElementById('audioCurrTime').textContent = formatTime(audioEl.currentTime);
+      document.getElementById('audioDurTime').textContent = formatTime(audioEl.duration);
     });
+
+    document.getElementById('audioSeek').addEventListener('input', (e) => {
+      if (!audioEl.duration) return;
+      audioEl.currentTime = (Number(e.target.value) / 100) * audioEl.duration;
+    });
+
+    audioEl.addEventListener('ended', () => {
+      if (state.repeat) {
+        audioEl.currentTime = 0;
+        audioEl.play();
+      } else {
+        nextTrack();
+      }
+    });
+
+    document.getElementById('ostPlayBtn').addEventListener('click', toggleOst);
+    document.getElementById('ostNextBtn').addEventListener('click', nextTrack);
+    document.getElementById('ostPrevBtn').addEventListener('click', prevTrack);
+
+    function openPlaylistModal() {
+      const pl = getPlaylist();
+      const rows = pl.map((t, idx) => {
+        const active = idx === state.currentTrackIdx;
+        const tag = t.type === 'local' ? 'Device MP3' : t.type === 'audio' ? 'Audio URL' : t.type === 'spotify' ? 'Spotify' : 'Chime';
+        return `
+          <div class="tracker-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;${active ? 'border-color:var(--pink-deep);' : ''}">
+            <div style="min-width:0;cursor:pointer;" data-play="${idx}">
+              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${active ? '▶ ' : ''}${t.title}</div>
+              <div class="muted">${t.artist || ''} · <span class="badge">${tag}</span></div>
+            </div>
+            <button class="btn btn-soft btn-sm" data-rm="${idx}" type="button">🗑</button>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;">🎵 My Playlist</h3>
+          <div class="row-gap">
+            <button class="btn ${state.shuffle ? 'btn-primary' : 'btn-soft'} btn-sm" id="toggleShuffleBtn" type="button">🔀</button>
+            <button class="btn ${state.repeat ? 'btn-primary' : 'btn-soft'} btn-sm" id="toggleRepeatBtn" type="button">🔁</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:6px 0 10px;">Upload songs from your phone/PC (session play), paste a direct MP3/OGG URL, or add a Spotify track/playlist link.</p>
+
+        <div class="row-gap" style="margin-bottom:8px;">
+          <label class="btn btn-gold btn-sm" style="flex:1;cursor:pointer;">
+            📁 Upload Songs (MP3/M4A)
+            <input type="file" id="plFileInput" accept="audio/*" multiple class="hidden" />
+          </label>
+        </div>
+
+        <input id="plTitleInput" class="input" placeholder="Song title (e.g. Stand By Me)" />
+        <input id="plArtistInput" class="input mt-8" placeholder="Artist / Drama (optional)" />
+        <input id="plUrlInput" class="input mt-8" placeholder="Direct MP3/OGG URL OR Spotify link" />
+        <div class="row-gap mt-8">
+          <button class="btn btn-primary btn-sm" id="addTrackBtn" type="button">+ Add to Queue</button>
+          <button class="btn btn-soft btn-sm" onclick="closeModal()" type="button">Close</button>
+        </div>
+
+        <div class="mt-12">${rows}</div>
+      `);
+
+      document.getElementById('toggleShuffleBtn').addEventListener('click', () => {
+        state.shuffle = !state.shuffle;
+        saveState();
+        openPlaylistModal();
+      });
+
+      document.getElementById('toggleRepeatBtn').addEventListener('click', () => {
+        state.repeat = !state.repeat;
+        saveState();
+        openPlaylistModal();
+      });
+
+      document.getElementById('plFileInput').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(file => {
+          const id = 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          sessionBlobTracks[id] = URL.createObjectURL(file);
+          state.playlist.push({
+            id,
+            type: 'local',
+            title: file.name.replace(/\.[^.]+$/, ''),
+            artist: 'Local Audio',
+            url: '',
+            spotifyEmbed: ''
+          });
+        });
+        state.currentTrackIdx = state.playlist.length - files.length;
+        saveState();
+        playCurrentTrack(true);
+        openPlaylistModal();
+        showToast(`Added ${files.length} song(s)`);
+      });
+
+      document.getElementById('addTrackBtn').addEventListener('click', () => {
+        const title = document.getElementById('plTitleInput').value.trim();
+        const artist = document.getElementById('plArtistInput').value.trim();
+        const url = document.getElementById('plUrlInput').value.trim();
+        if (!title || !url) return showToast('Enter title and URL');
+        const isSpotify = url.includes('spotify.com');
+        state.playlist.push({
+          id: 'trk_' + Date.now(),
+          type: isSpotify ? 'spotify' : 'audio',
+          title,
+          artist: artist || (isSpotify ? 'Spotify' : 'Custom Audio'),
+          url,
+          spotifyEmbed: isSpotify ? normalizeSpotifyEmbed(url) : ''
+        });
+        state.currentTrackIdx = state.playlist.length - 1;
+        saveState();
+        playCurrentTrack(true);
+        openPlaylistModal();
+        showToast('Song added to playlist');
+      });
+
+      document.querySelectorAll('[data-play]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.currentTrackIdx = Number(el.dataset.play);
+          saveState();
+          playCurrentTrack(true);
+          openPlaylistModal();
+        });
+      });
+
+      document.querySelectorAll('[data-rm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.rm);
+          if (state.playlist.length <= 1) return showToast('Keep at least 1 track');
+          state.playlist.splice(idx, 1);
+          if (state.currentTrackIdx >= state.playlist.length) state.currentTrackIdx = 0;
+          saveState();
+          syncPlayerUI();
+          openPlaylistModal();
+        });
+      });
+    }
+
+    document.getElementById('openPlaylistBtn').addEventListener('click', openPlaylistModal);
 
     // Theme
     function applyTheme() {
@@ -1732,6 +2025,8 @@
     renderDiary();
     renderHabits();
     renderTimer();
+    syncPlayerUI();
   </script>
 </body>
 </html>
+  
